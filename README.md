@@ -3,7 +3,7 @@
 An ArcheAge Classic addon that tells you when your outfit needs a wash.
 
 - **Costume and underwear:** synthesis costumes and undergarments have bonus stats on a charge that runs out. When the charge on your equipped costume, undershirt or underpants is gone, You Stink! pops up with the item's icon and "bonus stats off. Wash it!".
-- **Powerstone pets:** when the powerstone gear on your summoned pet (Pirate Parrot, Bloomfang, Kindled Spirit, Molangs, Conker's Cube and others) has expired, it shows up in the same pop-up.
+- **Powerstone pets:** when the powerstone gear on your summoned pet (Pirate Parrot, Bloomfang, Kindled Spirit, Toy Hammer and Popsicle Molang, Conker's Cube) has expired, it shows up in the same pop-up.
 
 ## What you'll see
 

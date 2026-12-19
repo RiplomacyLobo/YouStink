@@ -10,7 +10,7 @@ local api = require("api")
 local you_stink_addon = {
   name = "You Stink!",
   author = "Leviathan",
-  version = "1.0.1",
+  version = "1.0.2",
   desc = "Tells you when your costume, underwear or powerstone pet gear has run out.",
 }
 
@@ -41,8 +41,9 @@ local SLOTS = {
   { key = "UNDERPANTS", label = "Underpants", id = slotId("UNDERPANTS", "ES_UNDERPANTS", 15) },
 }
 
--- Pets that take powerstone gear. Any other pet works too once the addon has
--- seen its powerstone buff.
+-- Pets that take powerstone gear. Only these are checked: other pets (e.g.
+-- Capiel) don't take it, and a powerstone buff can linger for a moment after
+-- swapping pets, which once taught the addon a wrong pet.
 local POWERSTONE_PETS = {
   ["Pirate Parrot"] = true, ["Bloomfang"] = true, ["Kindled Spirit"] = true,
   ["Toy Hammer Molang"] = true, ["Popsicle Molang"] = true, ["Conker's Cube"] = true,
@@ -177,7 +178,7 @@ local function checkPowerstone()
   local pet = summonedPetName()
   if pet == nil or pet ~= psPet then psMissing = 0 end
   psPet = pet
-  if pet == nil then return nil end
+  if pet == nil or not POWERSTONE_PETS[pet] then return nil end
   local buff = powerstoneBuff()
   if buff ~= nil then
     local k = petKey(pet)
@@ -191,11 +192,7 @@ local function checkPowerstone()
     psMissing, psAlerted = 0, false
     return nil
   end
-  local known = knownGear(pet)
-  if known == nil then
-    if not POWERSTONE_PETS[pet] then return nil end
-    known = { name = pet }
-  end
+  local known = knownGear(pet) or { name = pet }
   psMissing = psMissing + 1
   if (psMissing < 2 and not preview) or psAlerted then return nil end
   psAlerted = true
