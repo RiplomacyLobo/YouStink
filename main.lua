@@ -10,7 +10,7 @@ local api = require("api")
 local you_stink_addon = {
   name = "You Stink!",
   author = "Leviathan",
-  version = "1.0.0",
+  version = "1.0.1",
   desc = "Tells you when your costume, underwear or powerstone pet gear has run out.",
 }
 
@@ -58,6 +58,7 @@ local acc = 0
 local buffNames = {}             -- buff id -> lower-case name (cached)
 local warned, alerted = {}, {}  -- per slot: item already warned / alerted this login
 local psMissing, psAlerted = 0, false
+local psPet = nil -- the pet the missing-buff count is for
 local preview = false
 local fadeT = nil               -- pop-up fade-in progress (ms), nil when idle
 
@@ -123,10 +124,17 @@ end
 -- Addons can't see a pet's gear, but while powerstone gear works you carry a buff
 -- named after it (e.g. "Bloomfang Powerstone"). Pet out + buff gone = expired.
 
+-- While zoning (e.g. through a portal) "playerpet" can point at you, so anything
+-- that is really the player doesn't count as a pet.
 local function summonedPetName()
+  local okMe, me = pcall(function() return api.Unit:UnitName("player") end)
+  local okMeId, meId = pcall(function() return api.Unit:GetUnitId("player") end)
   for _, u in ipairs({ "playerpet", "playerpet2", "playerpet1" }) do
     local ok, n = pcall(function() return api.Unit:UnitName(u) end)
-    if ok and type(n) == "string" and n ~= "" then return n end
+    if ok and type(n) == "string" and n ~= "" and not (okMe and n == me) then
+      local okId, id = pcall(function() return api.Unit:GetUnitId(u) end)
+      if not (okId and okMeId and id ~= nil and id == meId) then return n end
+    end
   end
   return nil
 end
@@ -167,7 +175,9 @@ end
 
 local function checkPowerstone()
   local pet = summonedPetName()
-  if pet == nil then psMissing = 0; return nil end
+  if pet == nil or pet ~= psPet then psMissing = 0 end
+  psPet = pet
+  if pet == nil then return nil end
   local buff = powerstoneBuff()
   if buff ~= nil then
     local k = petKey(pet)
@@ -568,6 +578,14 @@ end
 local function OnLoad()
   settings = api.GetSettings(SETTINGS_ID)
   if settings.stinkIconPath == nil then settings.stinkIconPath = emotePath(DEFAULT_STINK_ICON) end
+  -- forget gear wrongly saved under your own name by 1.0.0 (portal bug)
+  pcall(function()
+    local k = petKey(api.Unit:UnitName("player"))
+    if settings[k .. "_name"] ~= nil then
+      settings[k .. "_name"], settings[k .. "_path"] = nil, nil
+      api.SaveSettings()
+    end
+  end)
   host = api.Interface:CreateEmptyWindow("youStinkHost")
   host:SetExtent(1, 1)
   host:AddAnchor("TOPLEFT", "UIParent", 0, 0)
