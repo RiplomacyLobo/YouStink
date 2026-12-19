@@ -7,7 +7,6 @@ An ArcheAge Classic addon that tells you when your outfit needs a wash.
 
 ## What you'll see
 
-- **On login:** a chat line for each charged costume or underwear piece with its time left, e.g. `Costume (Melee Basic Costume): 26d 3h left.`
 - **An hour before a charge runs out:** one chat line as a heads-up.
 - **When something has run out:** the pop-up, plus a chat line. Click **Got it** to close it. It comes back every login until the item is washed, replaced or taken off.
 
@@ -26,6 +25,6 @@ Want to see it without waiting a month? Click the **gear icon next to You Stink!
 
 1. Copy the `you_stink` folder into your ArcheAge Classic `Addon` folder (usually `Documents\AAClassic\Addon`). The file must end up at `Addon\you_stink\main.lua`.
 2. Enable **You Stink!** in the in-game addon list.
-3. Log in. Chat shows `[You Stink!] Loaded.`
+3. That's it. It stays quiet until something needs a wash (use the gear to preview).
 
 Made by Leviathan.

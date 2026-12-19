@@ -4,7 +4,6 @@
 -- stats' charge has run out) and when your powerstone pet's gear has expired.
 --   * Expired: a pop-up plus a chat line, again on every login until it's fixed.
 --   * Less than 1 hour left on a costume/underwear charge: one chat line.
---   * On login: one chat line per charged item with the time left.
 --   * Gear icon next to the addon in the addon list: preview the pop-up.
 local api = require("api")
 
@@ -57,7 +56,6 @@ local errorsShown = 0
 local untilSlots, untilPet = 0, 0 -- ms until the next check of each kind
 local acc = 0
 local buffNames = {}             -- buff id -> lower-case name (cached)
-local firstCheckDone = false
 local warned, alerted = {}, {}  -- per slot: item already warned / alerted this login
 local psMissing, psAlerted = 0, false
 local preview = false
@@ -518,10 +516,6 @@ local function check(doSlots, doPet)
       warned[slot.key], alerted[slot.key] = nil, nil
     else
       if nearest == nil or left < nearest then nearest = left end
-      if not firstCheckDone then
-        local real = preview and (left + PREVIEW_SHIFT) or left
-        if real > 0 then info(slot.label .. " (" .. name .. "): " .. formatLeft(real) .. " left.") end
-      end
       if left <= 0 then
         if alerted[slot.key] ~= name then
           alerted[slot.key] = name
@@ -540,7 +534,6 @@ local function check(doSlots, doPet)
   end
   if doSlots then
     untilSlots = (nearest ~= nil and nearest <= NEAR_SECONDS) and FAST_MS or SLOW_MS
-    firstCheckDone = true
   end
   if doPet then
     untilPet = PET_MS
@@ -561,7 +554,6 @@ local function togglePreview()
   preview = not preview
   warned, alerted = {}, {}
   psMissing, psAlerted = 0, false
-  firstCheckDone = false
   if preview then
     info("Preview on: pretending your costume, underwear and pet gear ran out. Click the gear again to stop.")
   else
@@ -605,7 +597,6 @@ local function OnLoad()
     local doSlots, doPet = untilSlots <= 0, untilPet <= 0
     if doSlots or doPet then safeCheck(doSlots, doPet) end
   end)
-  info("Loaded. Watching your costume, underwear and powerstone pet gear.")
 end
 
 local function OnUnload()
